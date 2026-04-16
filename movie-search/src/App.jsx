@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SearchBar from "./components/SearchBar";
 import MovieList from "./components/MovieList";
 import MovieModal from "./components/MovieModal";
@@ -7,6 +7,13 @@ function App() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [selectedMovie, setSelectedMovie] = useState(null);
+    const [movieDetails, setMovieDetails] = useState(null);
+
+    useEffect(() => {
+        if (selectedMovie) {
+            fetchMovieDetails(selectedMovie.imdbID);
+        }
+    }, [selectedMovie]);
     const searchMovies = async (query) => {
         try {
             setLoading(true);
@@ -31,9 +38,18 @@ function App() {
         }
     };
 
+    const fetchMovieDetails = async (id) => {
+        const res = await fetch(
+            `https://www.omdbapi.com/?i=${id}&apikey=aa4feb4f`,
+        );
+
+        const data = await res.json();
+        setMovieDetails(data);
+    };
+
     return (
-        <div>
-            <h1>Movie Search</h1>
+        <div className="app">
+            <h1>🎬 Movie Search</h1>
             <SearchBar onSearch={searchMovies} />
             {loading && <p>Ładowanie...</p>}
             {error && <p>{error}</p>}
@@ -41,8 +57,11 @@ function App() {
                 <MovieList movies={movies} onSelect={setSelectedMovie} />
             )}
             <MovieModal
-                movie={selectedMovie}
-                onClose={() => setSelectedMovie(null)}
+                movie={movieDetails}
+                onClose={() => {
+                    setSelectedMovie(null);
+                    setMovieDetails(null);
+                }}
             />
         </div>
     );
